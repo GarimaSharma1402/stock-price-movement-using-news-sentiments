@@ -98,7 +98,7 @@ def main() -> int:
         print(f"{stock.name}: Yahoo {stock.yahoo_ticker} for prices and news")
     print("Cutoff: 15:30 Asia/Kolkata on each NSE trading session; use news strictly before cutoff.")
     print("Target: next trading-session close / current close - 1; neutral within +/-0.5%, inclusive.")
-    print("Price check uses unadjusted Yahoo OHLC and reports availability, not point-in-time quality.")
+    print("Price check uses Yahoo split-adjusted OHLC and reports availability, not point-in-time quality.")
     ok = True
     if args.check_prices:
         ok = check_prices(start, end) and ok

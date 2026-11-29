@@ -160,8 +160,6 @@ def ingest(output: Path, today: date) -> Path:
             if start <= day <= end and day < today
         ]
         headlines, news_counts = clean_news(items, symbol, start, end, fetched_at, observed_sessions)
-        if not headlines:
-            raise ValueError(f"{symbol}: no usable news headlines; inspect the raw response.")
         with (run / "clean" / f"{symbol}-news.csv").open("x", encoding="utf-8", newline="") as file:
             writer = csv.DictWriter(file, fieldnames=NEWS_FIELDS)
             writer.writeheader()
@@ -178,6 +176,8 @@ def ingest(output: Path, today: date) -> Path:
               f"{news_counts['unassigned_items']} headlines outside observed session cutoffs.", flush=True)
         if len(items) >= NEWS_COUNT:
             print("  WARNING: requested news limit reached; older items may be omitted.", flush=True)
+        if not headlines:
+            print("  WARNING: no usable headlines returned; sentiment will be missing.", flush=True)
     manifest["status"] = "complete"
     manifest["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
     with manifest_path.open("w", encoding="utf-8") as file:
