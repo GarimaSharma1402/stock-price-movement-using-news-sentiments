@@ -4,7 +4,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from stock_news.__main__ import check_news, news_dates
-from stock_news.spec import historical_window, movement_label
+from stock_news.spec import STOCKS, historical_window, movement_label, snapshot_symbols
 
 
 class ExperimentTests(unittest.TestCase):
@@ -46,9 +46,18 @@ class ExperimentTests(unittest.TestCase):
 
     def test_one_stock_without_usable_news_fails_check(self):
         usable = [{"content": {"title": "News", "pubDate": "2024-06-01T12:00:00Z"}}]
-        with patch("yfinance.Ticker") as ticker:
+        with patch("yfinance.Ticker") as ticker, patch("stock_news.__main__.STOCKS", STOCKS[:3]):
             ticker.return_value.get_news.side_effect = [usable, [], usable]
             self.assertFalse(check_news(date(2024, 1, 1), date(2025, 1, 1)))
+
+    def test_snapshot_universe_is_independent_of_current_universe(self):
+        self.assertEqual(len(STOCKS), 50)
+        self.assertEqual(len({stock.yahoo_ticker for stock in STOCKS}), 50)
+        self.assertEqual(snapshot_symbols({"stocks": {"TCS.NS": {}, "INFY.NS": {}}}),
+                         ["TCS.NS", "INFY.NS"])
+        for manifest in ({"stocks": {}}, {"stocks": {"../TCS.NS": {}}}):
+            with self.subTest(manifest=manifest), self.assertRaises(ValueError):
+                snapshot_symbols(manifest)
 
 
 if __name__ == "__main__":

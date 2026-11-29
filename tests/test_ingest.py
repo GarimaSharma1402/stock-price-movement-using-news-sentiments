@@ -9,6 +9,7 @@ from unittest.mock import patch
 import pandas as pd
 
 from stock_news.ingest import clean_news, clean_prices, ingest
+from stock_news.spec import STOCKS
 
 
 def prices():
@@ -90,22 +91,33 @@ class IngestionTests(unittest.TestCase):
             run = ingest(Path(folder), date(2025, 1, 7))
             manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["status"], "complete")
-            self.assertEqual(len(manifest["stocks"]), 3)
+            self.assertEqual(len(manifest["stocks"]), 50)
             self.assertEqual(json.loads((run / "raw" / "TCS.NS-news.json").read_text(encoding="utf-8")), news)
             with (run / "clean" / "TCS.NS-news.csv").open(encoding="utf-8", newline="") as file:
                 self.assertEqual(list(csv.DictReader(file))[0]["headline"], "Headline")
             self.assertEqual(manifest["stocks"]["TCS.NS"]["prices"]["invalid_rows"], 1)
             self.assertTrue(ticker.return_value.history.call_args.kwargs["keepna"])
 
-    def test_failed_snapshot_is_marked_incomplete(self):
+    def test_empty_news_feed_is_recorded_without_neutral_sentiment(self):
         with tempfile.TemporaryDirectory() as folder, patch("stock_news.ingest.yf.Ticker") as ticker:
             ticker.return_value.history.return_value = prices()
             ticker.return_value.get_news.return_value = []
-            with self.assertRaisesRegex(ValueError, "no usable news"):
+            with patch("stock_news.ingest.STOCKS", STOCKS[:1]):
+                run = ingest(Path(folder), date(2025, 1, 7))
+            manifest = json.loads((run / "manifest.json").read_text())
+            self.assertEqual(manifest["status"], "complete")
+            self.assertEqual(manifest["stocks"][STOCKS[0].yahoo_ticker]["news"]["clean_items"], 0)
+            with (run / "clean" / f"{STOCKS[0].yahoo_ticker}-news.csv").open(newline="") as file:
+                self.assertEqual(list(csv.DictReader(file)), [])
+
+    def test_failed_snapshot_is_marked_incomplete(self):
+        with tempfile.TemporaryDirectory() as folder, patch("stock_news.ingest.yf.Ticker") as ticker:
+            ticker.return_value.history.return_value = prices().drop(columns="Close")
+            with self.assertRaisesRegex(ValueError, "missing columns"):
                 ingest(Path(folder), date(2025, 1, 7))
             run = next(Path(folder).iterdir())
             self.assertEqual(json.loads((run / "manifest.json").read_text())["status"], "incomplete")
-            self.assertTrue((run / "raw" / "RELIANCE.NS-news.json").exists())
+            self.assertTrue((run / "raw" / f"{STOCKS[0].yahoo_ticker}-prices.csv").exists())
 
 
 if __name__ == "__main__":

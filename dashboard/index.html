@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Market Signal | Research Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">M</span><span>Market Signal <small>RESEARCH</small></span></div>
+    <span class="mode"><span aria-hidden="true">●</span> HISTORICAL DEMO</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">STOCK DIRECTION RESEARCH / NSE</p>
+        <h1>Reading the market,<br><em>one session ahead.</em></h1>
+        <p class="subtitle">Explore how price signals and financial news were used to classify short-term stock movement.</p>
+      </div>
+      <div class="intro-note"><strong>Research, not advice</strong><span>Retrospective results only. Not a live forecast or a trading recommendation.</span></div>
+    </section>
+
+    <div class="warning" role="note"><strong>Important:</strong> The test period was previously inspected; data availability and corporate actions remain unverified. Predictions were generated after model training, not recorded before outcomes.</div>
+    <div id="error" class="error" role="alert" hidden></div>
+    <section id="dashboard" hidden>
+      <div class="section-heading"><div><p class="eyebrow">EXPLORE THE EXPERIMENT</p><h2>Session analysis</h2></div><span class="status">● &nbsp; Retrospective data</span></div>
+      <div class="controls">
+        <label>Company <select id="ticker"></select></label>
+        <label>Prediction session <select id="date"></select></label>
+        <p>Only eligible validation and test sessions are shown. Dates are in India time.</p>
+      </div>
+      <div class="grid">
+        <article class="card prediction-card">
+          <div class="card-head"><div><p class="eyebrow">CLASSIFIER OUTPUT</p><h3>Next-session direction</h3></div><span class="badge" id="split"></span></div>
+          <p class="prediction" id="prediction">—</p>
+          <p class="muted" id="target"></p>
+          <p class="outcome" id="outcome"></p>
+          <div id="probabilities" class="probabilities" aria-label="Model class probabilities"></div>
+          <p class="footnote">Model scores are not calibrated confidence and do not guarantee future outcomes.</p>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><p class="eyebrow">EXCHANGE-DERIVED DATA</p><h3>Closing price</h3></div><span class="badge">INR</span></div>
+          <p class="big-number" id="close">—</p><p class="muted">Raw close on the selected session</p>
+          <div id="price-chart" class="chart" role="img"></div>
+          <p class="footnote">Up to 30 eligible sessions, not a continuous daily series. Raw prices are not corporate-action adjusted.</p>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><p class="eyebrow">FINBERT SIGNAL</p><h3>News sentiment</h3></div><span class="badge">HEADLINES</span></div>
+          <p class="big-number" id="sentiment">—</p><p class="muted" id="headline-count"></p>
+          <div id="sentiment-chart" class="chart" role="img"></div>
+          <p class="footnote">Polarity = positive minus negative probability. Missing news is not neutral; dates and availability are unverified.</p>
+        </article>
+        <article class="card news-card">
+          <div class="card-head"><div><p class="eyebrow">SELECTED SESSION</p><h3>Matched headlines</h3></div><span class="badge" id="news-badge">0</span></div>
+          <ul id="headlines" class="headlines"></ul>
+          <p class="footnote">Headline matching and historical availability are not independently verified. IN-FINews date-only items use a two-day delay.</p>
+        </article>
+      </div>
+      <section class="results">
+        <div><p class="eyebrow">EXPERIMENT RESULTS</p><h2>Understanding the numbers</h2><p>Selected on validation accuracy. The test period is not an independent holdout.</p></div>
+        <div class="metrics" id="metrics"></div>
+      </section>
+      <div class="method"><strong>Target definition</strong> Up &gt; +0.5%, Down &lt; −0.5%; Neutral includes the boundaries. Five companies are excluded pending identity review. Source limitations and selection bias remain.</div>
+      <div class="sources">
+        <strong>Sources &amp; credits</strong>
+        <p>Prices: <a href="https://huggingface.co/datasets/tejhq/indian-markets">TejHQ Indian Markets</a> (NSE-derived); news: Yahoo Finance and <a href="https://doi.org/10.5281/zenodo.16991843">IN-FINews</a> by Sayan Chakraborty, Debaditya Barman and Abu Sufian (CC BY 4.0); sentiment: <a href="https://huggingface.co/ProsusAI/finbert">ProsusAI FinBERT</a> (CC BY-NC-SA 4.0). Headlines and probabilities are derived from those sources; dates may have been reassigned to later sessions.</p>
+      </div>
+    </section>
+    <noscript><p class="error">This dashboard requires JavaScript.</p></noscript>
+  </main>
+  <footer><span>MARKET SIGNAL / RESEARCH PROTOTYPE</span><span>Experimental results · Not financial advice</span></footer>
+</body>
+</html>
