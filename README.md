@@ -1,7 +1,8 @@
 # Stock price movement using news sentiment
 
-This repository contains data preparation and exploratory model training.
-It does not yet provide a deployed dashboard.
+This repository contains data preparation, exploratory model training and a
+[public retrospective dashboard](https://garimasharma1402.github.io/stock-price-movement-using-news-sentiments/).
+It does not provide live forecasts.
 
 ## Milestone 1: experiment
 
@@ -441,8 +442,9 @@ and push the dashboard files and workflow, then in the repository open
 **Settings > Pages > Build and deployment** and select **GitHub Actions**.
 If the initial run occurred before Pages was enabled, rerun the workflow from
 the Actions tab. The deployment job provides the actual public URL. Verify
-the loaded page and ticker/date selections from another device. A GitHub Pages
-deployment is not yet verified in this workspace.
+the loaded page and ticker/date selections from another device. The public
+site was checked on 29 November 2026; it currently deploys from the
+`finbert-traininng` branch.
 
 ### Legacy local results page
 
@@ -542,6 +544,7 @@ API. It has not been implemented; do not describe the current site as live.
    access from the VM. Set up usage/budget alerts before creating resources,
    especially if upgrading beyond the free account.
 
-No Oracle account, VM, HTTPS endpoint, or backend has been provisioned or
-tested for this repository. Yahoo's rights for publicly serving or
-redistributing data remain unconfirmed; settle this before public deployment.
+The user has created an Oracle account; no VM, HTTPS endpoint or live backend
+has been provisioned or tested for this repository. The user has confirmed
+public-use rights; maintain the applicable permissions and license obligations
+for future data and model updates.
